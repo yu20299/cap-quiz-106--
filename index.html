@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>國中教育會考歷屆試題練習系統 (106–115年)</title>
+  <script src="catalog.js"></script>
+  <style>
+    :root {
+      --bg: #f3f6f7;
+      --card: #ffffff;
+      --ink: #133e46;
+      --muted: #5c707a;
+      --line: #dbe5e8;
+      --primary: #087e7e;
+      --primary-dark: #066363;
+      --primary-soft: #e6f5f3;
+      --warn-bg: #fff5e4;
+      --warn-ink: #7a5219;
+      --good: #167a4e;
+      --bad: #b8423b;
+    }
+    body.theme-warm {
+      --bg: #f5eedc;
+      --card: #fcf8ee;
+      --ink: #3d3226;
+      --muted: #786a58;
+      --line: #e4d7c1;
+      --primary: #7a5c3e;
+      --primary-dark: #5e462f;
+      --primary-soft: #efe3cf;
+    }
+    body.theme-dark {
+      --bg: #13171a;
+      --card: #1d2227;
+      --ink: #e4eaef;
+      --muted: #93a1ae;
+      --line: #2d353e;
+      --primary: #1aa3a3;
+      --primary-dark: #148282;
+      --primary-soft: #18363a;
+      --warn-bg: #332919;
+      --warn-ink: #f2cf94;
+    }
+    body.font-medium { font-size: 18px; }
+    body.font-large { font-size: 20px; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      line-height: 1.65;
+      transition: background 0.2s, color 0.2s;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 16px 72px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    select, button { font: inherit; }
+    .pill {
+      background: var(--card); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 20px; padding: 6px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .hero {
+      background: #133e46; color: #fff; border-radius: 18px; padding: 26px 28px;
+      margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    body.theme-warm .hero { background: #4a3b2c; }
+    body.theme-dark .hero { background: #0e262b; }
+    .badge {
+      display: inline-block; background: rgba(255,255,255,0.16); padding: 4px 12px;
+      border-radius: 99px; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .hero h1 { margin: 4px 0 8px; font-size: 1.65rem; }
+    .hero p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+    }
+    .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+    .mode-tab {
+      background: var(--bg); color: var(--ink); border: 1.5px solid var(--line);
+      border-radius: 12px; padding: 12px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .mode-tab.active {
+      background: var(--primary-soft); border-color: var(--primary); color: var(--primary);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 680px) { .grid-2, .mode-tabs { grid-template-columns: 1fr; } }
+
+    .field label { display: block; font-weight: 800; margin-bottom: 6px; font-size: 0.95rem; }
+    .field select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    }
+    .year-checks {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;
+    }
+    .year-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 700;
+      background: var(--bg);
+    }
+    .year-chip:has(input:checked) {
+      background: var(--primary-soft); border-color: var(--primary); color: var(--primary);
+    }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; border-radius: 12px;
+      padding: 13px 24px; font-weight: 800; cursor: pointer; width: 100%; font-size: 1.05rem;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline {
+      background: var(--card); color: var(--primary); border: 1.5px solid var(--primary);
+      border-radius: 10px; padding: 8px 16px; font-weight: 700; cursor: pointer;
+    }
+    .hidden { display: none !important; }
+
+    .quiz-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+      margin-bottom: 16px; position: sticky; top: 0; background: var(--card); z-index: 10;
+    }
+    .timer-box {
+      background: var(--warn-bg); color: var(--warn-ink); padding: 6px 14px;
+      border-radius: 10px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .q-card {
+      border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px;
+    }
+    .q-meta {
+      display: flex; justify-content: space-between; font-size: 0.82rem;
+      color: var(--muted); font-weight: 700; margin-bottom: 8px;
+    }
+    .shared-box {
+      background: var(--bg); border-left: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.95rem;
+    }
+    .q-stem { font-weight: 700; margin-bottom: 12px; white-space: pre-wrap; }
+    .q-img {
+      max-width: 100%; border-radius: 8px; border: 1px solid var(--line);
+      margin: 10px 0; display: block;
+    }
+    .choices { display: grid; gap: 8px; }
+    .choice-lbl {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px;
+      border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+    }
+    .choice-lbl:has(input:checked) {
+      background: var(--primary-soft); border-color: var(--primary);
+    }
+    .grade-banner {
+      background: var(--primary-soft); border: 1.5px solid var(--primary);
+      border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; text-align: center;
+    }
+    .grade-big { font-size: 2.2rem; font-weight: 900; color: var(--primary); }
+    .review-card { border-left: 5px solid var(--good); }
+    .review-card.wrong { border-left-color: var(--bad); }
+    .status-msg { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <strong>📘 國中教育會考歷屆題庫 (106–115)</strong>
+    <div class="pill-group">
+      <select id="fontSel" class="pill" onchange="setFont(this.value)">
+        <option value="normal">🔍 字級：標準</option>
+        <option value="medium">🔍 字級：中</option>
+        <option value="large">🔍 字級：大</option>
+      </select>
+      <select id="themeSel" class="pill" onchange="setTheme(this.value)">
+        <option value="default">💡 明亮</option>
+        <option value="warm">🍵 護眼</option>
+        <option value="dark">🌙 夜間</option>
+      </select>
+    </div>
+  </div>
+
+  <header class="hero">
+    <span class="badge">臺師大心測中心公開試題 · 離線／公開版</span>
+    <h1>國中教育會考歷屆試題練習系統</h1>
+    <p>支援 106–115 年整份模擬計時（自動換算 A++～C 等第）、跨年度通過率篩選與本地錯題追蹤。</p>
+  </header>
+
+  <!-- 設定區 -->
+  <section id="setupPanel" class="panel">
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" data-mode="mock" onclick="switchMode('mock')">⏱️ 整份歷屆模擬<br><small>真實計時＋A++～C換算</small></button>
+      <button type="button" class="mode-tab" data-mode="custom" onclick="switchMode('custom')">🎯 跨年度特訓<br><small>自選年度與通過率難度</small></button>
+      <button type="button" class="mode-tab" data-mode="wrong" onclick="switchMode('wrong')">📕 本地錯題本<br><small id="wrongBadge">累積 0 題待複習</small></button>
+    </div>
+
+    <!-- 模式一：整份模擬 -->
+    <div id="mockControls">
+      <div class="grid-2">
+        <div class="field">
+          <label for="mockYear">選擇會考年度</label>
+          <select id="mockYear"></select>
+        </div>
+        <div class="field">
+          <label for="mockSubj">選擇測驗科目</label>
+          <select id="mockSubj"></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模式二：跨年度特訓 -->
+    <div id="customControls" class="hidden">
+      <div class="field" style="margin-bottom:14px;">
+        <label>勾選年度（可多選，按需動態載入）</label>
+        <div id="yearCheckboxes" class="year-checks"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="customSubj">科目</label>
+          <select id="customSubj"></select>
+        </div>
+        <div class="field">
+          <label for="diffFilter">心測中心通過率篩選</label>
+          <select id="diffFilter">
+            <option value="all">全部難度（不限通過率）</option>
+            <option value="hard">魔王題（通過率 &lt; 45%）</option>
+            <option value="mid">鑑別題（通過率 45% ～ 75%）</option>
+            <option value="easy">基礎題（通過率 &gt; 75%）</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="qLimit">練習題數</label>
+        <select id="qLimit">
+          <option value="10">10 題</option>
+          <option value="20" selected>20 題</option>
+          <option value="30">30 題</option>
+          <option value="999">全部符合題目</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 模式三：錯題本說明 -->
+    <div id="wrongControls" class="hidden">
+      <p>系統自動將答錯題目儲存於本機瀏覽器，不需註冊帳號。點擊下方按鈕即可重練所有錯題，或匯出備份。</p>
+      <div style="margin-bottom:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn-outline" onclick="clearWrongBook()">清空錯題紀錄</button>
+      </div>
+    </div>
+
+    <button type="button" id="startBtn" class="btn-primary" onclick="startQuiz()">載入題庫並開始練習 →</button>
+    <div id="loadStatus" class="status-msg"></div>
+  </section>
+
+  <!-- 作答區 -->
+  <section id="quizPanel" class="panel hidden">
+    <div class="quiz-header">
+      <div>
+        <strong id="quizTitle">測驗進行中</strong>
+        <div id="quizSub" style="font-size:0.85rem; color:var(--muted);"></div>
+      </div>
+      <div class="timer-box" id="timerDisplay">⏱️ 不限時</div>
+    </div>
+    <div id="questionContainer"></div>
+    <div style="display:flex; gap:12px; margin-top:18px;">
+      <button type="button" class="btn-primary" onclick="submitQuiz()">交卷並查看成績</button>
+      <button type="button" class="btn-outline" onclick="backHome()">放棄返回</button>
+    </div>
+  </section>
+
+  <!-- 成績與解析區 -->
+  <section id="resultPanel" class="panel hidden">
+    <div class="grade-banner">
+      <div id="resultTitle" style="font-weight:800;">測驗結果</div>
+      <div class="grade-big" id="resultGrade">--</div>
+      <div id="resultDetail" style="margin-top:6px; font-weight:700;"></div>
+    </div>
+    <div style="margin-bottom:16px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button type="button" class="btn-primary" style="width:auto;" onclick="backHome()">返回選擇其他年度／科目</button>
+    </div>
+    <div id="reviewContainer"></div>
+  </section>
+</div>
+
+<script>
+  window.CAP_DATA = window.CAP_DATA || {};
+  const WRONG_KEY = "cap_public_wrong_book_v1";
+  let currentMode = "mock";
+  let activeQuestions = [];
+  let timerInterval = null;
+  let secondsLeft = 0;
+
+  function setTheme(t) {
+    document.body.classList.remove("theme-warm", "theme-dark");
+    if (t === "warm") document.body.classList.add("theme-warm");
+    if (t === "dark") document.body.classList.add("theme-dark");
+    localStorage.setItem("cap_theme", t);
+  }
+  function setFont(f) {
+    document.body.classList.remove("font-medium", "font-large");
+    if (f === "medium") document.body.classList.add("font-medium");
+    if (f === "large") document.body.classList.add("font-large");
+    localStorage.setItem("cap_font", f);
+  }
+
+  function getWrongBook() {
+    try { return JSON.parse(localStorage.getItem(WRONG_KEY) || "[]"); }
+    catch { return []; }
+  }
+  function saveWrongBook(list) {
+    localStorage.setItem(WRONG_KEY, JSON.stringify(list));
+    updateWrongBadge();
+  }
+  function updateWrongBadge() {
+    const cnt = getWrongBook().length;
+    document.getElementById("wrongBadge").textContent = `累積 ${cnt} 題待複習`;
+  }
+  function clearWrongBook() {
+    if (confirm("確定要清空本地端儲存的所有錯題紀錄嗎？")) {
+      saveWrongBook([]);
+      document.getElementById("loadStatus").textContent = "已清空錯題本。";
+    }
+  }
+
+  function switchMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mode === mode);
+    });
+    document.getElementById("mockControls").classList.toggle("hidden", mode !== "mock");
+    document.getElementById("customControls").classList.toggle("hidden", mode !== "custom");
+    document.getElementById("wrongControls").classList.toggle("hidden", mode !== "wrong");
+    document.getElementById("loadStatus").textContent = "";
+  }
+
+  // 動態按需載入 data/{year}.js
+  function loadYearScript(year) {
+    return new Promise((resolve) => {
+      if (window.CAP_DATA[year]) return resolve(true);
+      const sc = document.createElement("script");
+      sc.src = `data/${year}.js`;
+      sc.onload = () => resolve(Boolean(window.CAP_DATA[year]));
+      sc.onerror = () => resolve(false);
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function startQuiz() {
+    const statusEl = document.getElementById("loadStatus");
+    statusEl.textContent = "正在載入年度題庫資料...";
+
+    if (currentMode === "wrong") {
+      const wb = getWrongBook();
+      if (!wb.length) {
+        statusEl.textContent = "目前錯題本是空的，請先進行模擬或特訓練習！";
+        return;
+      }
+      activeQuestions = wb;
+      renderQuiz("本地錯題本複習", `共 ${activeQuestions.length} 題`, 0);
+      return;
+    }
+
+    if (currentMode === "mock") {
+      const year = document.getElementById("mockYear").value;
+      const subj = document.getElementById("mockSubj").value;
+      const ok = await loadYearScript(year);
+      if (!ok) {
+        statusEl.textContent = `尚未找到 data/${year}.js，請先執行 python download_cap.py 與 python build_cap.py 產生題庫。`;
+        return;
+      }
+      const bank = window.CAP_DATA[year];
+      const qs = (bank.questions || []).filter(q => q.subject === subj);
+      if (!qs.length) {
+        statusEl.textContent = `${year} 年該科目尚無題目資料。`;
+        return;
+      }
+      activeQuestions = qs;
+      const subjMeta = (window.CAP_CATALOG.subjects || []).find(s => s.code === subj);
+      const mins = subjMeta ? subjMeta.duration : 70;
+      renderQuiz(`${year} 年會考 ${subjMeta ? subjMeta.name : subj} 模擬測驗`, `共 ${qs.length} 題 · 限時 ${mins} 分鐘`, mins * 60);
+      return;
+    }
+
+    // 跨年度特訓
+    const checkedYears = Array.from(document.querySelectorAll("#yearCheckboxes input:checked")).map(i => i.value);
+    if (!checkedYears.length) {
+      statusEl.textContent = "請至少勾選一個年度！";
+      return;
+    }
+    const subj = document.getElementById("customSubj").value;
+    const diff = document.getElementById("diffFilter").value;
+    const limit = parseInt(document.getElementById("qLimit").value, 10);
+
+    let pool = [];
+    for (const y of checkedYears) {
+      const ok = await loadYearScript(y);
+      if (ok && window.CAP_DATA[y]?.questions) {
+        pool.push(...window.CAP_DATA[y].questions.filter(q => q.subject === subj));
+      }
+    }
+    if (diff === "hard") pool = pool.filter(q => typeof q.passRate === "number" && q.passRate < 0.45);
+    if (diff === "mid") pool = pool.filter(q => typeof q.passRate === "number" && q.passRate >= 0.45 && q.passRate <= 0.75);
+    if (diff === "easy") pool = pool.filter(q => typeof q.passRate === "number" && q.passRate > 0.75);
+
+    if (!pool.length) {
+      statusEl.textContent = "所選條件下無符合題目（請確認該年度 .js 檔已產生或放寬通過率條件）。";
+      return;
+    }
+    // 隨機洗牌並截取題數
+    pool.sort(() => Math.random() - 0.5);
+    activeQuestions = pool.slice(0, limit);
+    renderQuiz(`跨年度特訓（${checkedYears.join("、")}年）`, `共 ${activeQuestions.length} 題 · 自由計時`, 0);
+  }
+
+  function renderQuiz(title, sub, durationSec) {
+    document.getElementById("setupPanel").classList.add("hidden");
+    document.getElementById("resultPanel").classList.add("hidden");
+    document.getElementById("quizPanel").classList.remove("hidden");
+    document.getElementById("quizTitle").textContent = title;
+    document.getElementById("quizSub").textContent = sub;
+
+    const container = document.getElementById("questionContainer");
+    container.innerHTML = "";
+    let lastGroup = null;
+
+    activeQuestions.forEach((q, idx) => {
+      const card = document.createElement("div");
+      card.className = "q-card";
+
+      const meta = document.createElement("div");
+      meta.className = "q-meta";
+      const prTxt = typeof q.passRate === "number" ? `官方通過率：${Math.round(q.passRate * 100)}%` : "官方試題";
+      meta.innerHTML = `<span>第 ${idx + 1} 題（${q.year}年 · 原卷第 ${q.qNum} 題）</span><span>${prTxt}</span>`;
+      card.appendChild(meta);
+
+      if (q.sharedText && q.groupId !== lastGroup) {
+        const sb = document.createElement("div");
+        sb.className = "shared-box";
+        sb.textContent = q.sharedText;
+        card.appendChild(sb);
+      }
+      lastGroup = q.groupId;
+
+      const stem = document.createElement("div");
+      stem.className = "q-stem";
+      stem.textContent = q.stem;
+      card.appendChild(stem);
+
+      if (q.image) {
+        const img = document.createElement("img");
+        img.className = "q-img";
+        img.src = q.image;
+        img.alt = `${q.id} 附圖`;
+        img.loading = "lazy";
+        card.appendChild(img);
+      }
+
+      const choicesDiv = document.createElement("div");
+      choicesDiv.className = "choices";
+      ["A", "B", "C", "D"].forEach(opt => {
+        if (!q.choices || !q.choices[opt]) return;
+        const lbl = document.createElement("label");
+        lbl.className = "choice-lbl";
+        lbl.innerHTML = `<input type="radio" name="ans_${idx}" value="${opt}"><span><strong>(${opt})</strong> ${q.choices[opt]}</span>`;
+        choicesDiv.appendChild(lbl);
+      });
+      card.appendChild(choicesDiv);
+      container.appendChild(card);
+    });
+
+    clearInterval(timerInterval);
+    const timerEl = document.getElementById("timerDisplay");
+    if (durationSec > 0) {
+      secondsLeft = durationSec;
+      updateTimerText();
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        updateTimerText();
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          alert("測驗時間到，系統自動交卷！");
+          submitQuiz();
+        }
+      }, 1000);
+    } else {
+      timerEl.textContent = "⏱️ 自由練習（不限時）";
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function updateTimerText() {
+    const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+    const s = String(secondsLeft % 60).padStart(2, "0");
+    document.getElementById("timerDisplay").textContent = `⏱️ 剩餘 ${m}:${s}`;
+  }
+
+  function calcGrade(year, subj, correctCount) {
+    const cut = window.CAP_DATA[year]?.cutoffs?.[subj];
+    if (!cut) return null;
+    for (const lv of ["A++", "A+", "A", "B++", "B+", "B"]) {
+      if (correctCount >= cut[lv]) return lv;
+    }
+    return "C";
+  }
+
+  function submitQuiz() {
+    clearInterval(timerInterval);
+    let correct = 0;
+    const wrongBook = getWrongBook();
+    const wrongMap = new Map(wrongBook.map(item => [item.id, item]));
+
+    const revContainer = document.getElementById("reviewContainer");
+    revContainer.innerHTML = "";
+
+    activeQuestions.forEach((q, idx) => {
+      const checked = document.querySelector(`input[name="ans_${idx}"]:checked`);
+      const userAns = checked ? checked.value : "未作答";
+      const isRight = q.answer === "送分" || (q.answer && q.answer.includes(userAns) && userAns !== "未作答");
+
+      if (isRight) {
+        correct++;
+        if (currentMode === "wrong") wrongMap.delete(q.id);
+      } else {
+        wrongMap.set(q.id, q);
+      }
+
+      const rCard = document.createElement("div");
+      rCard.className = `q-card review-card ${isRight ? "" : "wrong"}`;
+      rCard.innerHTML = `
+        <div class="q-meta">
+          <span>${isRight ? "✅ 答對" : "❌ 答錯"} · ${q.year}年第 ${q.qNum} 題</span>
+          <span>你的作答：<strong>${userAns}</strong> ｜ 正確答案：<strong>${q.answer}</strong></span>
+        </div>
+        <div class="q-stem">${q.stem}</div>
+        <div style="font-size:0.92rem; color:var(--muted);">
+          (A) ${q.choices.A}　(B) ${q.choices.B}　(C) ${q.choices.C}　(D) ${q.choices.D}
+        </div>
+      `;
+      revContainer.appendChild(rCard);
+    });
+
+    saveWrongBook(Array.from(wrongMap.values()));
+
+    document.getElementById("quizPanel").classList.add("hidden");
+    document.getElementById("resultPanel").classList.remove("hidden");
+
+    const pct = Math.round((correct / activeQuestions.length) * 100);
+    let gradeText = `${correct} / ${activeQuestions.length} 題 (${pct}%)`;
+    if (currentMode === "mock") {
+      const year = document.getElementById("mockYear").value;
+      const subj = document.getElementById("mockSubj").value;
+      const lv = calcGrade(year, subj, correct);
+      if (lv) gradeText = `預估等第：${lv}（答對 ${correct}/${activeQuestions.length} 題）`;
+    }
+    document.getElementById("resultGrade").textContent = gradeText;
+    document.getElementById("resultDetail").textContent = `答錯題目已自動收錄至本地錯題本。`;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function backHome() {
+    clearInterval(timerInterval);
+    document.getElementById("quizPanel").classList.add("hidden");
+    document.getElementById("resultPanel").classList.add("hidden");
+    document.getElementById("setupPanel").classList.remove("hidden");
+  }
+
+  // 初始化介面
+  (function init() {
+    const savedTheme = localStorage.getItem("cap_theme") || "default";
+    const savedFont = localStorage.getItem("cap_font") || "normal";
+    document.getElementById("themeSel").value = savedTheme;
+    document.getElementById("fontSel").value = savedFont;
+    setTheme(savedTheme);
+    setFont(savedFont);
+    updateWrongBadge();
+
+    const years = window.CAP_CATALOG?.years || ["115"];
+    const subjects = window.CAP_CATALOG?.subjects || [];
+
+    const mockYear = document.getElementById("mockYear");
+    const yearChecks = document.getElementById("yearCheckboxes");
+    years.forEach((y, i) => {
+      mockYear.add(new Option(`${y} 年國中教育會考`, y));
+      const lbl = document.createElement("label");
+      lbl.className = "year-chip";
+      lbl.innerHTML = `<input type="checkbox" value="${y}" ${i < 3 ? "checked" : ""}> ${y}年`;
+      yearChecks.appendChild(lbl);
+    });
+
+    const mockSubj = document.getElementById("mockSubj");
+    const customSubj = document.getElementById("customSubj");
+    subjects.forEach(s => {
+      mockSubj.add(new Option(s.name, s.code));
+      customSubj.add(new Option(s.name, s.code));
+    });
+  })();
+</script>
+</body>
+</html>
